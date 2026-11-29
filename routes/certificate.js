@@ -1,112 +1,125 @@
 const PDFDocument = require('pdfkit');
+const fs = require('fs');
 const path = require('path');
 
 const ASSETS = path.join(__dirname, '..', 'assets', 'certificate');
-const BORDER = path.join(ASSETS, 'border.png');
+const SEAL = path.join(ASSETS, 'seal_gold.png');
 const BADGE = path.join(ASSETS, 'badge.png');
-const SEAL = path.join(ASSETS, 'seal.png');
+const WATERMARK = path.join(ASSETS, 'watermark.png');
+// Signature images. The secretary's file is optional: until
+// signature_secretary.png is added, that block prints a blank signature line.
+const SIG_PRESIDENT = path.join(ASSETS, 'signature_president.png');
+const SIG_SECRETARY = path.join(ASSETS, 'signature_secretary.png');
 
-const PAGE_W = 612, PAGE_H = 792; // US Letter, points
+// A4 landscape, points.
+const W = 841.89, H = 595.28;
+const NAVY = '#14325C', GOLD = '#A98534', INK = '#1F2430', GREY = '#5E6572';
 
-// Inner clear-area fractions measured from the border image (896x1200 source),
-// same measurement used when this design was built as a Word template.
-const LEFT_F = 154 / 896, RIGHT_F = 1 - 740 / 896;
-const TOP_F = 154 / 1200, BOTTOM_F = 1 - 1045 / 1200;
-const marginLeft = PAGE_W * LEFT_F;
-const marginRight = PAGE_W * RIGHT_F;
-const marginTop = PAGE_H * TOP_F;
-const marginBottom = PAGE_H * BOTTOM_F;
-const contentWidth = PAGE_W - marginLeft - marginRight;
+function exists(p) { try { return fs.existsSync(p); } catch (e) { return false; } }
 
-function centerText(doc, text, y, opts = {}) {
-  doc.text(text, marginLeft, y, Object.assign({ width: contentWidth, align: 'center' }, opts));
+function centered(doc, text, y, opts = {}) {
+  doc.text(text, 0, y, Object.assign({ width: W, align: 'center' }, opts));
+}
+
+function drawFrame(doc) {
+  // Outer navy rule, gold inner rule, fine navy hairline, with corner squares.
+  doc.lineWidth(3).strokeColor(NAVY).rect(24, 24, W - 48, H - 48).stroke();
+  doc.lineWidth(1.2).strokeColor(GOLD).rect(33, 33, W - 66, H - 66).stroke();
+  doc.lineWidth(0.5).strokeColor(NAVY).rect(40, 40, W - 80, H - 80).stroke();
+  const s = 9;
+  doc.fillColor(GOLD);
+  [[24, 24], [W - 24 - s, 24], [24, H - 24 - s], [W - 24 - s, H - 24 - s]].forEach(([x, y]) => {
+    doc.rect(x, y, s, s).fill();
+  });
+}
+
+function drawDivider(doc, y) {
+  const cx = W / 2;
+  doc.lineWidth(0.8).strokeColor(GOLD);
+  doc.moveTo(cx - 150, y).lineTo(cx - 12, y).stroke();
+  doc.moveTo(cx + 12, y).lineTo(cx + 150, y).stroke();
+  doc.save().translate(cx, y).rotate(45).rect(-3.5, -3.5, 7, 7).fill(GOLD).restore();
+}
+
+function signatureBlock(doc, cx, lineY, imgPath, name, title) {
+  const blockW = 190;
+  if (imgPath && exists(imgPath)) {
+    doc.image(imgPath, cx - 55, lineY - 50, { fit: [110, 48], align: 'center', valign: 'bottom' });
+  }
+  doc.lineWidth(0.6).strokeColor(INK).moveTo(cx - blockW / 2, lineY).lineTo(cx + blockW / 2, lineY).stroke();
+  doc.font('Times-Bold').fontSize(10.5).fillColor(INK);
+  doc.text(name, cx - blockW / 2, lineY + 6, { width: blockW, align: 'center' });
+  doc.font('Times-Roman').fontSize(9).fillColor(GREY);
+  doc.text(title, cx - blockW / 2, lineY + 20, { width: blockW, align: 'center' });
 }
 
 /**
- * Generates the GSBS Certificate of Competence as a PDF buffer, filled in
- * with a specific member's real data.
+ * Generates the GSBS Certificate of Competence as a PDF buffer (A4 landscape),
+ * filled in with a specific member's real data.
  */
 function generateCertificatePdf({ name, credentialTitle, discipline, dateIssued, memberId, certNo }) {
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: [PAGE_W, PAGE_H], margin: 0 });
+    const doc = new PDFDocument({ size: [W, H], margin: 0, info: { Title: 'GSBS Certificate of Competence', Author: 'Ghanaian Society for Biomedical Scientists' } });
     const chunks = [];
     doc.on('data', (c) => chunks.push(c));
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
 
-    // Full-bleed ornate border, behind everything else.
-    doc.image(BORDER, 0, 0, { width: PAGE_W, height: PAGE_H });
+    drawFrame(doc);
 
-    let y = marginTop + 30;
+    // Faint watermark of the full GSBS shield, behind all text.
+    doc.save();
+    doc.opacity(0.06);
+    const wmH = 300;
+    doc.image(WATERMARK, W / 2 - (wmH * 0.7467) / 2, H / 2 - wmH / 2 - 30, { height: wmH });
+    doc.restore();
 
-    // Badge
-    const badgeW = 58, badgeH = 54;
-    doc.image(BADGE, marginLeft + contentWidth / 2 - badgeW / 2, y, { width: badgeW, height: badgeH });
-    y += badgeH + 30;
+    // Caduceus badge at top centre (the shield appears only as the watermark)
+    doc.image(BADGE, W / 2 - 29, 47, { height: 60 });
 
-    doc.fillColor('#1A1A1A').font('Times-Bold').fontSize(17);
-    centerText(doc, 'CERTIFICATE OF COMPETENCE', y, { characterSpacing: 1.5 });
-    y += 26;
-    doc.moveTo(marginLeft + 20, y).lineTo(PAGE_W - marginRight - 20, y).strokeColor('#8C7A5C').lineWidth(0.75).stroke();
-    y += 34;
+    // Society name
+    doc.font('Times-Bold').fontSize(11).fillColor(NAVY);
+    centered(doc, 'GHANAIAN SOCIETY FOR BIOMEDICAL SCIENTISTS', 118, { characterSpacing: 2 });
 
-    doc.font('Times-Italic').fontSize(12);
-    centerText(doc, 'This is to certify that', y);
-    y += 26;
+    // Title
+    doc.font('Times-Bold').fontSize(30).fillColor(NAVY);
+    centered(doc, 'CERTIFICATE OF COMPETENCE', 140, { characterSpacing: 3 });
+    drawDivider(doc, 184);
 
-    doc.font('Times-Bold').fontSize(23);
-    centerText(doc, name, y);
-    y += 38;
+    doc.font('Times-Italic').fontSize(13).fillColor(GREY);
+    centered(doc, 'This is to certify that', 200);
 
-    doc.font('Times-Roman').fontSize(11);
-    centerText(doc, 'has demonstrated the professional competence required to be a', y);
-    y += 28;
+    // Member name, shrink to fit if long
+    let size = 36;
+    doc.font('Times-BoldItalic');
+    while (size > 22 && doc.fontSize(size).widthOfString(name) > W - 200) size -= 1;
+    doc.fillColor(INK).fontSize(size);
+    centered(doc, name, 222);
+    const nameBottom = 222 + size + 6;
+    doc.lineWidth(0.6).strokeColor(GOLD).moveTo(W / 2 - 190, nameBottom).lineTo(W / 2 + 190, nameBottom).stroke();
 
-    doc.font('Times-Bold').fontSize(17);
-    centerText(doc, credentialTitle, y);
-    y += 22;
+    doc.font('Times-Roman').fontSize(12.5).fillColor(INK);
+    centered(doc, 'has demonstrated the professional competence required to be recognized as a', nameBottom + 14);
 
-    doc.font('Times-Roman').fontSize(10).fillColor('#5C5C5C');
-    centerText(doc, 'in', y);
-    y += 18;
+    doc.font('Times-Bold').fontSize(20).fillColor(NAVY);
+    centered(doc, credentialTitle, nameBottom + 38);
 
-    doc.font('Times-Bold').fontSize(15).fillColor('#1A1A1A');
-    centerText(doc, discipline, y);
-    y += 56;
+    doc.font('Times-Roman').fontSize(12.5).fillColor(INK);
+    centered(doc, `in ${discipline}`, nameBottom + 68);
 
-    doc.font('Times-Roman').fontSize(11);
-    centerText(doc, 'Awarded by the Ghanaian Society for Biomedical Scientists', y);
-    y += 24;
+    doc.font('Times-Roman').fontSize(11).fillColor(GREY);
+    centered(doc, `Awarded on ${dateIssued}`, nameBottom + 92);
 
-    doc.font('Times-Bold').fontSize(14);
-    centerText(doc, dateIssued, y);
-    y += 90;
+    // Signature row: President (left), seal (center), Secretary (right)
+    const lineY = 478;
+    signatureBlock(doc, W / 2 - 235, lineY, SIG_PRESIDENT, 'Evans Kwabena Abor', 'Founding President');
+    signatureBlock(doc, W / 2 + 235, lineY, exists(SIG_SECRETARY) ? SIG_SECRETARY : null, 'Humphrey P.K. Addy', 'Secretary');
+    const sealSize = 84;
+    doc.image(SEAL, W / 2 - sealSize / 2, lineY - sealSize + 24, { width: sealSize });
 
-    // Signature row: President (left) — seal (center) — Secretary (right)
-    const sigLineY = y + 20;
-    const colW = contentWidth / 3;
-    const leftColX = marginLeft;
-    const rightColX = marginLeft + colW * 2;
-
-    doc.strokeColor('#1A1A1A').lineWidth(0.5);
-    doc.moveTo(leftColX + 10, sigLineY).lineTo(leftColX + colW - 20, sigLineY).stroke();
-    doc.moveTo(rightColX + 10, sigLineY).lineTo(rightColX + colW - 20, sigLineY).stroke();
-
-    doc.font('Times-Roman').fontSize(9).fillColor('#1A1A1A');
-    doc.text('Evans Kwabena Abor', leftColX + 10, sigLineY + 4, { width: colW - 30, align: 'left' });
-    doc.fontSize(8).fillColor('#5C5C5C');
-    doc.text('President', leftColX + 10, sigLineY + 16, { width: colW - 30, align: 'left' });
-
-    doc.font('Times-Roman').fontSize(9).fillColor('#1A1A1A');
-    doc.text('Humphrey P.K. Addy', rightColX + 10, sigLineY + 4, { width: colW - 30, align: 'left' });
-    doc.fontSize(8).fillColor('#5C5C5C');
-    doc.text('Secretary', rightColX + 10, sigLineY + 16, { width: colW - 30, align: 'left' });
-
-    const sealSize = 62;
-    doc.image(SEAL, marginLeft + colW + colW / 2 - sealSize / 2, sigLineY - sealSize + 18, { width: sealSize, height: sealSize });
-
-    doc.font('Times-Italic').fontSize(9).fillColor('#5C5C5C');
-    centerText(doc, `Member ID ${memberId}   \u00b7   Certificate No. ${certNo || '\u2014'}`, sigLineY + 48);
+    // Footer: identifiers and verification note
+    doc.font('Times-Roman').fontSize(8.5).fillColor(GREY);
+    centered(doc, `Member ID ${memberId}   ·   Certificate No. ${certNo || '—'}   ·   Verify at www.ghanaianbiomedicalsociety.org`, 534);
 
     doc.end();
   });
