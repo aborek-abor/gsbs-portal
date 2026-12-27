@@ -2,6 +2,51 @@
 // `id` becomes the web address: /news/<id>. `body` is trusted HTML.
 module.exports = [
   {
+    id: 'press-statement-korle-bu-laboratory-services',
+    category: 'Press Statement',
+    date: '2026-12-25',
+    author: 'Evans Kwabena Abor',
+    role: 'Founding President, Ghanaian Society for Biomedical Scientists',
+    title: 'Patients Must Not Become Casualties of Administrative Disputes: The Unlawful Withdrawal of Essential Healthcare Services and the Question of Medical Negligence',
+    summary: 'GSBS responds to the withdrawal of laboratory services at Korle Bu Teaching Hospital on Christmas Day, sets out the statutory prohibition on strikes in essential services, and calls for restoration of services and accountability.',
+    body: `
+<p>The Ghanaian Society for Biomedical Scientists (GSBS) has noted with grave concern reports of the withdrawal of medical laboratory services at the Korle Bu Teaching Hospital, resulting in patients being turned away on Christmas Day, with grave implications for those requiring emergency diagnostic services.</p>
+<p>While the Society recognises the legitimate right of healthcare professionals to advocate for professional autonomy, equitable representation, improved working conditions and institutional reforms, these pursuits must remain within the confines of the law, professional ethics and the fundamental obligation to preserve human life.</p>
+<p>Administrative bottlenecks, leadership disagreements, institutional restructuring and disputes over professional jurisdiction must never become grounds for compromising patient care. Patients are neither parties to these disputes nor architects of the administrative failures that occasion them. They must, therefore, not be made to bear their consequences.</p>
+<h2>1. The statutory prohibition against strikes in essential healthcare services</h2>
+<p>Section 163 of the Labour Act, 2003 (Act 651), expressly prohibits employers and workers engaged in essential services from resorting to lockouts or strikes in furtherance of industrial disputes.</p>
+<p>Regulation 20 of the Labour Regulations, 2007 (L.I. 1833), expressly identifies health and hospital services as essential services. Medical laboratory services, particularly emergency diagnostics, blood banking and transfusion-related services, constitute indispensable components of healthcare delivery.</p>
+<p>Furthermore, Sections 162 to 164 of Act 651 provide for the determination of essential services and for the compulsory reference of industrial disputes involving them to arbitration.</p>
+<p>Accordingly, the withdrawal of essential medical laboratory services in furtherance of an industrial dispute is, on its face, inconsistent with these statutory provisions.</p>
+<p>Neither professional grievances nor administrative failures confer an unrestricted legal entitlement to withdraw essential services at the expense of human life.</p>
+<h2>2. Medical negligence and the breach of duty of care</h2>
+<p>Medical laboratory services are not merely administrative or technical functions within the healthcare system. They constitute an integral component of clinical diagnosis, therapeutic decision-making, disease monitoring and emergency medical intervention.</p>
+<p>The deliberate withdrawal of such services, where the consequences are reasonably foreseeable, raises serious questions of professional and institutional negligence.</p>
+<p>Under the common law principles governing medical negligence in Ghana, healthcare professionals and institutions owe patients a duty of care. Where this duty is breached and the breach results in demonstrable injury, deterioration of health or death, civil liability may arise.</p>
+<p>A patient whose diagnosis is delayed, whose emergency intervention is compromised, or whose access to a lifesaving blood transfusion is obstructed because of an avoidable administrative or industrial dispute may have legitimate grounds to seek legal redress.</p>
+<p>Medical negligence is not confined to the administration of inappropriate treatment. It may equally arise from an omission, an unjustified delay, a failure to provide necessary diagnostic services or an institutional failure to ensure continuity of care.</p>
+<p>The absence of malicious intent does not, in itself, extinguish liability arising from negligence.</p>
+<h2>3. Professional and institutional accountability</h2>
+<p>The Health Professions Regulatory Bodies Act, 2013 (Act 857), mandates the regulation of healthcare professions and the maintenance of appropriate standards of professional practice and conduct.</p>
+<p>Similarly, the Patient&rsquo;s Charter of the Ghana Health Service recognises the rights of patients to quality healthcare and the responsibility of healthcare institutions to respect and safeguard those rights.</p>
+<p>GSBS emphasises that accountability must extend beyond individual healthcare professionals to hospital management, regulatory authorities, relevant labour institutions and the Ministry of Health.</p>
+<p>Where administrative inaction, delayed dispute resolution, inadequate contingency planning or failures of regulatory oversight contribute to the interruption of essential healthcare services, the responsible institutions must equally be held accountable.</p>
+<p>The statutory responsibility to protect the public cannot be suspended merely because the institutions entrusted with that responsibility are themselves in disagreement.</p>
+<p>Professional regulators must not become passive observers when disputes within the professions they regulate threaten the health and safety of the public.</p>
+<h2>4. The position and demands of GSBS</h2>
+<p>In the interest of public health, patient safety and the preservation of professional integrity, GSBS calls for:</p>
+<ul style="font-family:'Source Serif 4',Georgia,serif;font-size:17.5px;line-height:1.7;margin:0 0 18px;padding-left:22px"><li style="margin-bottom:8px">The immediate restoration of essential medical laboratory services, particularly emergency diagnostics, maternity and paediatric laboratory services, blood banking and transfusion-related services.</li><li style="margin-bottom:8px">The National Labour Commission to urgently exercise its statutory mandate under Act 651 to facilitate the resolution of the dispute.</li><li style="margin-bottom:8px">The Allied Health Professions Council to investigate whether the withdrawal of essential services constitutes a breach of professional and ethical obligations.</li><li style="margin-bottom:8px">The Ministry of Health and the management of Korle Bu Teaching Hospital to address the underlying administrative and professional grievances without further compromising patient care.</li><li style="margin-bottom:8px">An independent assessment of adverse patient outcomes attributable to the disruption of laboratory services, with appropriate accountability and avenues for legal redress where negligence is established.</li><li style="margin-bottom:8px">The establishment of enforceable national continuity-of-care protocols to prevent future industrial and administrative disputes from disrupting essential healthcare services.</li></ul>
+<h2>5. Our concluding position</h2>
+<p>The healthcare system exists for the patient. The professions exist for the patient. The institutions and regulatory frameworks governing those professions equally exist to safeguard the patient.</p>
+<p>No professional title, administrative office, institutional hierarchy or industrial disagreement should take precedence over the preservation of human life.</p>
+<p>The legitimacy of a professional grievance cannot justify an unlawful means of pursuing it. Equally, administrative authority cannot serve as a shield against accountability for institutional failure.</p>
+<p>Ghana cannot continue to treat patient safety as collateral damage in disputes between healthcare professionals and the institutions entrusted with managing them.</p>
+<p>When professional interests collide with patient welfare, the preservation of human life must remain paramount.</p>
+<p><strong>Human life is not a bargaining instrument. Patient care is not a negotiable privilege. And administrative convenience must never supersede the sanctity of human life.</strong></p>
+<p><em>Signed: Evans Kwabena Abor, Founding President, Ghanaian Society for Biomedical Scientists (GSBS). For and on behalf of the Society.</em></p>
+`
+  },
+  {
     id: 'position-statement-title-biomedical-scientist',
     category: 'Position Statement',
     date: '2026-10-12',
